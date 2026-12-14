@@ -74,8 +74,7 @@ final readonly class MountReportWriter implements ListenerInterface
 Build the project and start it:
 
 ```bash
-skernel build
-php bin/bootstrap.php swoole:start
+skernel run swoole:start
 ```
 
 It prints `Supervisor initialized` and `Report writer finished` next to the server's log lines. The server keeps running; press Ctrl+C to stop it.
