@@ -101,7 +101,7 @@ skernel run swoole:start
 
 ## 文档
 
-开发者文档介绍了挂载、配置和运行时设置、守护进程模式与 PID 文件、信号与关闭、日志、错误消息以及不要这样做的事项：[SuperKernel Swoole](https://github.com/super-kernel/.github/blob/main/docs/components/swoole.zh-CN.md)。
+开发者文档介绍了挂载、配置和运行时设置、守护进程模式与 PID 文件、信号与关闭、日志、错误消息以及不要这样做的事项：[SuperKernel Swoole](https://github.com/super-kernel/.github/blob/main/docs/zh-CN/components/swoole.md)。
 
 ## 许可证
 
