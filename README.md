@@ -101,7 +101,7 @@ It prints `Supervisor initialized` and `Report writer finished` next to the serv
 
 ## Documentation
 
-The developer documentation covers mounting, configuration and runtime settings, daemon mode and the PID file, signals and shutdown, logging, the error messages, and what not to do: [SuperKernel Swoole](https://github.com/super-kernel/.github/blob/main/docs/components/swoole.md).
+The developer documentation covers mounting, configuration and runtime settings, daemon mode and the PID file, signals and shutdown, logging, the error messages, and what not to do: [SuperKernel Swoole](https://github.com/super-kernel/.github/blob/main/docs/en/components/swoole.md).
 
 ## License
 
