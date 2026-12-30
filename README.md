@@ -89,10 +89,11 @@ It prints `Supervisor initialized` and `Report writer finished` next to the serv
 | `SuperKernel\Attribute\Configuration` | Attribute | Declares the application's `SwooleConfigInterface` source. |
 | `SuperKernel\Swoole\Config\SwooleConfigInterface` | Interface | Daemon mode, PID file, `swoole.display_errors`, socket buffer size, and preemptive scheduling. |
 | `SuperKernel\Swoole\Runtime\ProcessRuntime` | Class | `start($config)` creates a main process, dispatches its event, and starts it without the command. |
+| `SuperKernel\Swoole\Exception\SwooleExceptionInterface` | Interface | Implemented by every exception of the package, `InvalidSwooleConfigurationException` and `SupervisorException`. |
 
 ## Behavior to know
 
-- The configuration is read and validated when `swoole:start` runs, before any listener. A missing source raises `SuperKernel\Config\Exception\ConfigurationNotFoundException` with `No configuration source is registered for SuperKernel\Swoole\Config\SwooleConfigInterface.`; a relative PID path, or daemon mode without one, raises `Use an absolute PID file path; daemon mode requires one.`
+- The configuration is read and validated when `swoole:start` runs, before any listener. A missing source raises `SuperKernel\Config\Exception\ConfigurationNotFoundException` with `No configuration source is registered for SuperKernel\Swoole\Config\SwooleConfigInterface.`; invalid settings raise `SuperKernel\Swoole\Exception\InvalidSwooleConfigurationException`, which names the value it read, such as `The PID file path must be absolute; SwooleConfigInterface::pidFile() returned "run/app.pid".` or `Daemon mode requires an absolute PID file path; SwooleConfigInterface::pidFile() returned null.`
 - Callbacks take no arguments and run once, in the order they were mounted; children run concurrently. Mounting after `start()` or starting twice raises `LogicException`.
 - With anything mounted, `start()` must run in a clean CLI, before any coroutine, event loop, or asynchronous work: otherwise it raises `Start MainProcess in a clean CLI before reactors or asynchronous work.` Create servers, pools, and connections inside the child callback.
 - An exception in a child is logged as `Mounted process failed: <message>` and ends that child with exit code 1; the supervisor then stops and reaps the other children and raises `SuperKernel\Swoole\Exception\SupervisorException` with `A mounted process failed with exit code 1 and signal 0.` An exception in an initialization callback propagates unchanged after the children are stopped.

@@ -19,6 +19,7 @@ use Throwable;
     name: self::NAME,
     description: self::DESCRIPTION,
 )]
+/** @internal The command swoole:start; run it by that name. */
 final class SwooleStartCommand extends Command
 {
     private const string NAME = 'swoole:start';

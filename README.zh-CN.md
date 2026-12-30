@@ -89,10 +89,11 @@ skernel run swoole:start
 | `SuperKernel\Attribute\Configuration` | 注解 | 声明应用的 `SwooleConfigInterface` 配置源。 |
 | `SuperKernel\Swoole\Config\SwooleConfigInterface` | 接口 | 守护进程模式、PID 文件、`swoole.display_errors`、套接字缓冲区大小和抢占式调度。 |
 | `SuperKernel\Swoole\Runtime\ProcessRuntime` | 类 | `start($config)` 创建主进程、分发其事件并启动它，无需通过命令。 |
+| `SuperKernel\Swoole\Exception\SwooleExceptionInterface` | 接口 | 本包的每个异常都实现它，即 `InvalidSwooleConfigurationException` 和 `SupervisorException`。 |
 
 ## 需要了解的行为
 
-- 配置在 `swoole:start` 运行时、任何监听器之前读取并校验。缺少配置源会抛出 `SuperKernel\Config\Exception\ConfigurationNotFoundException`，消息为 `No configuration source is registered for SuperKernel\Swoole\Config\SwooleConfigInterface.`；相对的 PID 路径，或者没有 PID 路径的守护进程模式，会抛出 `Use an absolute PID file path; daemon mode requires one.`
+- 配置在 `swoole:start` 运行时、任何监听器之前读取并校验。缺少配置源会抛出 `SuperKernel\Config\Exception\ConfigurationNotFoundException`，消息为 `No configuration source is registered for SuperKernel\Swoole\Config\SwooleConfigInterface.`；无效的设置会抛出 `SuperKernel\Swoole\Exception\InvalidSwooleConfigurationException`，消息中给出读到的值，例如 `The PID file path must be absolute; SwooleConfigInterface::pidFile() returned "run/app.pid".` 或 `Daemon mode requires an absolute PID file path; SwooleConfigInterface::pidFile() returned null.`
 - 回调不接收参数，按挂载顺序各运行一次；子进程并发运行。在 `start()` 之后挂载或第二次启动会抛出 `LogicException`。
 - 挂载了内容时，`start()` 必须在干净的 CLI 中、任何协程、事件循环或异步工作之前运行，否则会抛出 `Start MainProcess in a clean CLI before reactors or asynchronous work.` 服务器、进程池和连接请在子进程回调中创建。
 - 子进程中的异常会被记录为 `Mounted process failed: <message>`，并以退出码 1 结束该子进程；随后监管进程停止并回收其他子进程，抛出 `SuperKernel\Swoole\Exception\SupervisorException`，消息为 `A mounted process failed with exit code 1 and signal 0.` 初始化回调中的异常会在子进程停止之后原样传出。
