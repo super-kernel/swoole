@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace SuperKernel\Swoole\Tests\Unit;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use SuperKernel\Config\Exception\ConfigurationNotFoundException;
 use SuperKernel\Contract\ConfigInterface;
 use SuperKernel\Swoole\Config\SwooleConfigInterface;
+use SuperKernel\Swoole\Exception\InvalidSwooleConfigurationException;
 use SuperKernel\Swoole\Provider\SwooleConfigProvider;
 use SuperKernel\Swoole\Tests\Fixture\SwooleConfig;
 
@@ -63,13 +63,13 @@ final class SwooleConfigProviderTest extends TestCase
             true,
             null,
             8388608,
-            'Use an absolute PID file path; daemon mode requires one.',
+            'Daemon mode requires an absolute PID file path; SwooleConfigInterface::pidFile() returned null.',
         ];
         yield 'relative PID file' => [
             false,
             'supervisor.pid',
             8388608,
-            'Use an absolute PID file path; daemon mode requires one.',
+            'The PID file path must be absolute; SwooleConfigInterface::pidFile() returned "supervisor.pid".',
         ];
         foreach ([
             'zero'     => 0,
@@ -80,7 +80,8 @@ final class SwooleConfigProviderTest extends TestCase
                 false,
                 null,
                 $size,
-                'Use a socket buffer size between 1 and 4294967295 bytes.',
+                'The socket buffer size must be between 1 and 4294967295 bytes; '
+                . 'SwooleConfigInterface::socketBufferSize() returned ' . $size . '.',
             ];
         }
     }
@@ -116,8 +117,8 @@ final class SwooleConfigProviderTest extends TestCase
     ): void
     {
         $config = $this->registry(new SwooleConfig($daemon, $pidFile, socketBufferSize: $socketBufferSize));
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessageIsOrContains($message);
+        $this->expectException(InvalidSwooleConfigurationException::class);
+        $this->expectExceptionMessageIs($message);
 
         new SwooleConfigProvider()($config);
     }

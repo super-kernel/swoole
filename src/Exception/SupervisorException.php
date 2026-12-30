@@ -6,6 +6,9 @@ namespace SuperKernel\Swoole\Exception;
 
 use RuntimeException;
 
-final class SupervisorException extends RuntimeException
+/**
+ * Reports a failure of the main process's supervision: its runtime, daemon mode, PID file, signals, or a child.
+ */
+final class SupervisorException extends RuntimeException implements SwooleExceptionInterface
 {
 }

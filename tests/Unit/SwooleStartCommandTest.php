@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SuperKernel\Swoole\Tests\Unit;
 
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -15,6 +14,7 @@ use SuperKernel\Config\Exception\ConfigurationNotFoundException;
 use SuperKernel\Contract\StdoutLoggerInterface;
 use SuperKernel\Swoole\Command\SwooleStartCommand;
 use SuperKernel\Swoole\Event\MainProcessCreated;
+use SuperKernel\Swoole\Exception\InvalidSwooleConfigurationException;
 use SuperKernel\Swoole\MainProcess;
 use SuperKernel\Swoole\Tests\Fixture\SwooleConfig;
 use Symfony\Component\Console\Application;
@@ -227,7 +227,9 @@ final class SwooleStartCommandTest extends TestCase
             new ConfigurationNotFoundException('No Swoole configuration was declared.'),
         ];
         yield 'invalid configuration' => [
-            new InvalidArgumentException('Use an absolute PID file path; daemon mode requires one.'),
+            new InvalidSwooleConfigurationException(
+                'Daemon mode requires an absolute PID file path; SwooleConfigInterface::pidFile() returned null.',
+            ),
         ];
     }
 
